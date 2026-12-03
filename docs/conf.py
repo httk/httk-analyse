@@ -131,6 +131,7 @@ nitpick_ignore = [
     ("py:class", "Indexed"),
     ("py:class", "Unique"),
     ("py:class", "StrongLink"),
+    ("py:class", "Inline"),
     # AutoAPI renders the PEP 695 body of httk.analyse.records.AnalysisRecord unqualified;
     # its members are documented in httk-core.
     ("py:class", "TypedRecord"),

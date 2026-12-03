@@ -51,7 +51,7 @@ guarded comparison of both solver routes, including few-element cases.
 The opt-in benchmark compares httk with ASE across phase count and species
 count. It requires Linux with `/proc`, GNU `timeout`, and the benchmark extra.
 Each timed repetition runs in a fresh process under `httk memguard`, with a
-default 1 GiB sampled group RSS budget, a hard 2 GiB per-process address-space
+default 1 GiB budget on the sampled memory of the whole process group, a hard 2 GiB per-process address-space
 limit, and a 60-second timeout. No measurements run concurrently.
 
 ```console

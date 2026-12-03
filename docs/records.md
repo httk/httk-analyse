@@ -76,6 +76,15 @@ with Backend.sqlite() as database:
     assert [row[0].value for searcher in searchers for row in searcher.results()] == [fit.bulk_modulus]
 ```
 
+The per-atom kinds `TotalEnergyPerAtomRecord`, `FormationEnergyPerAtomRecord`
+and `EnergyAboveHullPerAtomRecord` also have an optional `natoms`, the atom
+count their definitions normalize the value by, served as `_httk_natoms`.
+`None` means unknown and does not change the content id; set it by constructing
+the record directly, as in
+`TotalEnergyPerAtomRecord(total_energy_per_atom=-3.2, natoms=8)`. A store
+created before the field existed reopens with `upgrade=True`. Statistic kinds
+of these properties (`TotalEnergyPerAtomRmseRecord`, ...) carry no count.
+
 Correlated (zip) filters pair one-dimensional list members of one dictionary
 value that share a dimension, position by position:
 `_httk_convex_hull_phase_diagram.phase_ids:_httk_convex_hull_phase_diagram.stable HAS "AB":TRUE`
