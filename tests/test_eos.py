@@ -3,6 +3,7 @@
 import math
 from dataclasses import FrozenInstanceError
 
+import numpy as np
 import pytest
 
 from httk.analyse._constants import GPA_PER_EV_PER_A3
@@ -154,6 +155,27 @@ def test_selects_positive_curvature_stationary_root_and_rejects_repeated_root() 
     repeated = tuple((x - 2.0) ** 3 for x in x_values)
     with pytest.raises(ValueError):
         fit_birch_murnaghan(volumes, repeated)
+
+
+@pytest.mark.parametrize("noise", [3.7e-16, -3.7e-16])
+def test_repeated_root_is_rejected_whatever_the_sign_of_solver_roundoff(
+    noise: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # z**3 has a double stationary root; a BLAS that leaves c1 slightly negative
+    # instead of positive must not turn it into a spurious minimum at z ~ 1e-8.
+    exact_lstsq = np.linalg.lstsq
+
+    def roundoff_lstsq(design, values, rcond=None):
+        coefficients, residuals, rank, singular_values = exact_lstsq(design, values, rcond=rcond)
+        coefficients = coefficients.copy()
+        coefficients[1] = noise
+        return coefficients, residuals, rank, singular_values
+
+    monkeypatch.setattr(np.linalg, "lstsq", roundoff_lstsq)
+    x_values = (1.0, 1.5, 2.0, 2.5, 3.0)
+    volumes = tuple(2.0 * x**-1.5 for x in x_values)
+    with pytest.raises(ValueError, match="positive-curvature minimum"):
+        fit_birch_murnaghan(volumes, tuple((x - 2.0) ** 3 for x in x_values))
 
 
 def test_clustered_distinct_samples_can_be_rank_deficient() -> None:

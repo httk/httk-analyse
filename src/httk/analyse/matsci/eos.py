@@ -180,7 +180,9 @@ def fit_birch_murnaghan(volumes: Sequence[float], energies: Sequence[float]) -> 
 
     stationary: list[tuple[float, float]] = []
     root_tolerance = 32.0 * math.ulp(1.0)
-    for z in _stationary_roots(coeffs):
+    # Forward-error bound of the solve: a coefficient is only known to about cond·eps of the largest.
+    coefficient_error = root_tolerance * condition_number * max(abs(c) for c in coeffs)
+    for z in _stationary_roots(coeffs, coefficient_error):
         x = x_center + x_scale * z
         if x <= 0.0 or not math.isfinite(x):
             continue
@@ -287,14 +289,21 @@ def _poly(coefficients: tuple[float, float, float, float], z: float) -> float:
     return ((c3 * z + c2) * z + c1) * z + c0
 
 
-def _stationary_roots(coefficients: tuple[float, float, float, float]) -> tuple[float, ...]:
-    """Solve the scaled cubic derivative without leaving scaled coordinates."""
+def _stationary_roots(coefficients: tuple[float, float, float, float], coefficient_error: float) -> tuple[float, ...]:
+    """Solve the scaled cubic derivative without leaving scaled coordinates.
+
+    A discriminant within what *coefficient_error* (the absolute uncertainty of each
+    fitted coefficient) can produce is a repeated or complex pair: it has no strict extremum.
+    """
     _, c1, c2, c3 = coefficients
     quadratic, linear, constant = 3.0 * c3, 2.0 * c2, c1
     if quadratic == 0.0:
         return () if linear == 0.0 else (-constant / linear,)
     discriminant = linear * linear - 4.0 * quadratic * constant
-    if discriminant <= 32.0 * math.ulp(1.0) * (linear * linear + abs(4.0 * quadratic * constant)):
+    # First-order spread of linear² - 4·quadratic·constant with δlinear=2δ, δquadratic=3δ, δconstant=δ.
+    propagated = (4.0 * abs(linear) + 4.0 * abs(quadratic) + 12.0 * abs(constant)) * coefficient_error
+    rounding = 32.0 * math.ulp(1.0) * (linear * linear + abs(4.0 * quadratic * constant))
+    if discriminant <= max(propagated, rounding):
         return ()
     root_discriminant = math.sqrt(discriminant)
     stable_term = -0.5 * (linear + math.copysign(root_discriminant, linear))
