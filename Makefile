@@ -102,7 +102,7 @@ benchmark:
 
 check: format-check typecheck typecheck_pyright test
 
-ci: format-check typecheck typecheck_pyright test-extended-fastfail
+ci: format-check typecheck typecheck_pyright test_fastfail
 
 ci-all: ci test-integration
 
