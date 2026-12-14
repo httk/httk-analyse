@@ -1,7 +1,6 @@
 """Typed analysis records stored in an httk-store sqlite store and filtered through its OPTIMADE SQL plan.
 
-*httk-analyse* does not depend on *httk-store*: this module skips when it is not installed (module-only CI);
-the shared workspace environment has it and runs these tests.
+*httk-analyse* does not depend on *httk-store*, so these are integration tests (``make test-integration``).
 """
 
 from collections.abc import Iterator
@@ -10,7 +9,6 @@ from typing import Any
 import numpy as np
 import pytest
 
-pytest.importorskip("httk.store")
 pytest.importorskip("scipy")
 
 from httk.core import RunEdge

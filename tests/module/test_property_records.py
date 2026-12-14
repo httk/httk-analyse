@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Annotated, Any, ClassVar
 
 import pytest
+from conftest import REPO_ROOT
 from httk.core import (
     IdentitySkip,
     Indexed,
@@ -35,7 +36,7 @@ from httk.analyse.property_records import (
     TotalEnergyPerAtomRecord,
 )
 
-TOOL = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools" / "generate_records.py"))
+TOOL = runpy.run_path(str(REPO_ROOT / "tools" / "generate_records.py"))
 KINDS = sorted([*RECORD_KINDS.values(), *DERIVED_RECORD_KINDS.values()], key=lambda cls: cls.__name__)
 
 

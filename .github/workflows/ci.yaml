@@ -53,4 +53,4 @@ jobs:
         if: matrix.extras == 'dev,crysviz'
         run: |
           python -c 'from crysviz import Payload, show; assert callable(Payload) and callable(show)'
-          python -m pytest -q tests/test_crysviz.py
+          python -m pytest -q tests/module/test_crysviz.py

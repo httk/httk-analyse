@@ -6,7 +6,7 @@ BENCHMARK_ARGS ?=
 # between httk repositories (read by docs/conf.py via HTTK_DOCS_BASE_URL).
 DOCS_BASE_URL ?= https://docs.httk.org
 
-.PHONY: docs docs-live docs-clean docs-inventories docs-lock docs-lock-check clean dist-clean dist dist-check release-check release-prepare records records-check format format-check typecheck typecheck_pyright lint test test_fastfail test-extended test-extended-fastfail benchmark audit
+.PHONY: docs docs-live docs-clean docs-inventories docs-lock docs-lock-check clean dist-clean dist dist-check release-check release-prepare records records-check format format-check typecheck typecheck_pyright lint test test_fastfail test-extended test-extended-fastfail test-integration test-all ci-all benchmark audit
 
 docs: docs-clean
 	HTTK_DOCS_BASE_URL=$(DOCS_BASE_URL) $(PYTHON) -m sphinx -E -a -b html -W --keep-going docs docs/_build/html
@@ -66,6 +66,7 @@ format-check: lint
 	$(PYTHON) -m ruff format --check src examples benchmarks tests tools
 
 lint:
+	$(PYTHON) tools/check_test_layout.py
 	$(PYTHON) -m ruff check src examples benchmarks tests tools
 	pydoclint --quiet src
 
@@ -76,16 +77,25 @@ typecheck:
 	$(PYTHON) -m mypy
 
 test:
-	$(PYTHON) -m pytest
+	$(PYTHON) -m pytest tests/module
 
 test_fastfail:
-	$(PYTHON) -m pytest -q -x
+	$(PYTHON) -m pytest tests/module -q -x
 
 test-extended:
-	HTTK_TEST_PROFILE=extended $(PYTHON) -m pytest -q -m ""
+	HTTK_TEST_PROFILE=extended $(PYTHON) -m pytest tests/module -q -m ""
 
 test-extended-fastfail:
-	HTTK_TEST_PROFILE=extended $(PYTHON) -m pytest -q -m "" -x
+	HTTK_TEST_PROFILE=extended $(PYTHON) -m pytest tests/module -q -m "" -x
+
+# Tests needing httk distributions beyond those pyproject.toml declares (see tests/README.md);
+# run by ci-all, not by ci. Same command as test-extended-fastfail, on tests/integration;
+# pytest's exit status 5 (no test selected) counts as success.
+test-integration:
+	@if [ ! -d tests/integration ]; then echo "no integration tests"; exit 0; fi; \
+	HTTK_TEST_PROFILE=extended $(PYTHON) -m pytest tests/integration -q -m "" -x || [ $$? -eq 5 ]
+
+test-all: test-extended-fastfail test-integration
 
 benchmark:
 	$(PYTHON) benchmarks/run_phase_diagram_benchmarks.py $(BENCHMARK_ARGS)
@@ -93,6 +103,8 @@ benchmark:
 check: format-check typecheck typecheck_pyright test
 
 ci: format-check typecheck typecheck_pyright test-extended-fastfail
+
+ci-all: ci test-integration
 
 dist: dist-clean
 	$(PYTHON) -m build --outdir $(DIST_DIR)

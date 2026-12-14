@@ -12,8 +12,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from conftest import REPO_ROOT
 
-BENCHMARKS = Path(__file__).parents[1] / "benchmarks"
+BENCHMARKS = REPO_ROOT / "benchmarks"
 RUNNER = BENCHMARKS / "run_phase_diagram_benchmarks.py"
 _TIMEOUT = shutil.which("timeout")
 _GUARD_AVAILABLE = (
