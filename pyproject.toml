@@ -122,7 +122,7 @@ quote-style = "preserve"
 pythonVersion = "3.12"
 include = ["src", "examples"]
 extraPaths = ["src"]
-venvPath = ".."
+venvPath = "../.."
 venv = ".venv"
 reportMissingImports = true
 
