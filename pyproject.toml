@@ -122,8 +122,6 @@ quote-style = "preserve"
 pythonVersion = "3.12"
 include = ["src", "examples"]
 extraPaths = ["src"]
-venvPath = "../.."
-venv = ".venv"
 reportMissingImports = true
 
 [tool.mypy]
