@@ -504,7 +504,7 @@ def magnetic_moments(
         i, j = pair
         left, right = vectors[i], vectors[j]
         if normalize_pairs:
-            norms = np.linalg.norm((left, right), axis=1)
+            norms = np.linalg.norm(np.array((left, right)), axis=1)
             if np.any(norms == 0):
                 raise ValueError("zero moments cannot be normalized")
             left, right = left / norms[0], right / norms[1]
